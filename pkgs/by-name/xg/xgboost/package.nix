@@ -46,7 +46,7 @@ effectiveStdenv.mkDerivation (finalAttrs: {
   #   in \
   #   rWrapper.override{ packages = [ xgb ]; }"
   pname = lib.optionalString rLibrary "r-" + "xgboost";
-  version = "3.0.5";
+  version = "3.4.2";
 
   strictDeps = true;
   __structuredAttrs = true;
@@ -57,7 +57,7 @@ effectiveStdenv.mkDerivation (finalAttrs: {
     repo = "xgboost";
     tag = "v${finalAttrs.version}";
     fetchSubmodules = true;
-    hash = "sha256-khaD9gvKfUyWhkrIZXzGzKw/nfgeTcp9akCi5X3IORo=";
+    hash = "sha256-xdukBs4Y+JgQIKxXuY1Gh7gjYH+RbVpGrfjyljdytRk=";
   };
 
   nativeBuildInputs = [
@@ -133,10 +133,13 @@ effectiveStdenv.mkDerivation (finalAttrs: {
           "AllgatherTest.VRing"
           "AllreduceGlobal.Basic"
           "AllreduceGlobal.Small"
+          "AllreduceTest.AllreduceV"
           "AllreduceTest.Basic"
           "AllreduceTest.BitOr"
           "AllreduceTest.Restricted"
           "AllreduceTest.Sum"
+          "AUC.MultiLabelEmptyWorker"
+          "Anchors/QuantileDistributedContainerTest.Invariants/*"
           "Approx.PartitionerColumnSplit"
           "BroadcastTest.Basic"
           "CPUHistogram.BuildHistColSplit"
@@ -169,7 +172,9 @@ effectiveStdenv.mkDerivation (finalAttrs: {
           "QuantileHist.MultiPartitionerColumnSplit"
           "QuantileHist.PartitionerColumnSplit"
           "Stats.SampleMean"
+          "Stats.SampleMeanDist"
           "Stats.WeightedSampleMean"
+          "Stats.WeightedSampleMeanDist"
           "SimpleDMatrix.ColumnSplit"
           "TrackerAPITest.CAPI"
           "TrackerTest.AfterShutdown"
@@ -178,7 +183,12 @@ effectiveStdenv.mkDerivation (finalAttrs: {
           "TrackerTest.Print"
           "VectorAllgatherV.Basic"
         ];
-        excludedTests = xsimdTests ++ networkingTest;
+        numaTests = [
+          "Numa.GetHasCpuNodes"
+          "Numa.GetHasNormalMemoryNodes"
+          "Numa.GetNumNodes"
+        ];
+        excludedTests = xsimdTests ++ networkingTest ++ numaTests;
       in
       "-${builtins.concatStringsSep ":" excludedTests}";
   };

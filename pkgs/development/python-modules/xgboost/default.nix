@@ -1,10 +1,11 @@
 {
   buildPythonPackage,
   cmake,
+  ninja,
   numpy,
   scipy,
-  hatchling,
   python,
+  scikit-build-core,
   stdenv,
   xgboost,
 }:
@@ -21,7 +22,8 @@ buildPythonPackage {
 
   nativeBuildInputs = [
     cmake
-    hatchling
+    ninja
+    scikit-build-core
   ];
   buildInputs = [ xgboost ];
   propagatedBuildInputs = [
@@ -30,7 +32,7 @@ buildPythonPackage {
   ];
 
   pythonRemoveDeps = [
-    "nvidia-nccl-cu12"
+    "nvidia-nccl-cu13"
   ];
 
   # Place libxgboost.so where the build will look for it
