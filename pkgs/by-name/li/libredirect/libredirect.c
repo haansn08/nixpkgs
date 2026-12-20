@@ -378,6 +378,56 @@ WRAPPER(int, execve)(const char * path, char * const argv[], char * const envp[]
 }
 WRAPPER_DEF(execve)
 
+static size_t count_execl_args(const char * arg, va_list ap)
+{
+    size_t argc = 0;
+    if (arg)
+        for (argc = 1; va_arg(ap, const char *); argc++);
+    return argc;
+}
+
+#define EXECL_ARGV(argv, arg) \
+    va_list ap; \
+    va_start(ap, arg); \
+    size_t argc = count_execl_args(arg, ap); \
+    va_end(ap); \
+    const char * argv[argc + 1]; \
+    argv[0] = arg; \
+    va_start(ap, arg); \
+    for (size_t i = 1; i <= argc; i++) \
+        argv[i] = va_arg(ap, const char *);
+
+WRAPPER(int, execl)(const char * path, const char * arg, ...)
+{
+    int (*execv_real) (const char *, char * const argv[]) = LOOKUP_REAL(execv);
+    EXECL_ARGV(argv, arg)
+    va_end(ap);
+    char buf[PATH_MAX];
+    return execv_real(rewrite(path, buf), (char * const *) argv);
+}
+WRAPPER_DEF(execl)
+
+WRAPPER(int, execlp)(const char * path, const char * arg, ...)
+{
+    int (*execvp_real) (const char *, char * const argv[]) = LOOKUP_REAL(execvp);
+    EXECL_ARGV(argv, arg)
+    va_end(ap);
+    char buf[PATH_MAX];
+    return execvp_real(rewrite(path, buf), (char * const *) argv);
+}
+WRAPPER_DEF(execlp)
+
+WRAPPER(int, execle)(const char * path, const char * arg, ...)
+{
+    int (*execve_real) (const char *, char * const argv[], char * const envp[]) = LOOKUP_REAL(execve);
+    EXECL_ARGV(argv, arg)
+    char * const * envp = va_arg(ap, char * const *);
+    va_end(ap);
+    char buf[PATH_MAX];
+    return execve_real(rewrite(path, buf), (char * const *) argv, envp);
+}
+WRAPPER_DEF(execle)
+
 WRAPPER(DIR *, opendir)(const char * path)
 {
     char buf[PATH_MAX];

@@ -82,6 +82,40 @@ void test_execv(void) {
     assert(execv(TESTPATH, argv) == 0);
 }
 
+void assert_child_succeeds(pid_t pid) {
+    int status;
+    assert(pid != -1);
+    assert(waitpid(pid, &status, 0) != -1);
+    assert(WIFEXITED(status) && WEXITSTATUS(status) == 0);
+}
+
+void test_execl(void) {
+    pid_t pid = fork();
+    if (pid == 0) {
+        execl(TESTPATH, "true", NULL);
+        _exit(1);
+    }
+    assert_child_succeeds(pid);
+}
+
+void test_execlp(void) {
+    pid_t pid = fork();
+    if (pid == 0) {
+        execlp(TESTPATH, "true", NULL);
+        _exit(1);
+    }
+    assert_child_succeeds(pid);
+}
+
+void test_execle(void) {
+    pid_t pid = fork();
+    if (pid == 0) {
+        execle(TESTPATH, "true", NULL, environ);
+        _exit(1);
+    }
+    assert_child_succeeds(pid);
+}
+
 void test_system(void) {
     assert(system(TESTPATH) == 0);
 }
@@ -208,6 +242,9 @@ int main(int argc, char *argv[])
     test_bind();
     test_connect();
     test_spawn();
+    test_execl();
+    test_execlp();
+    test_execle();
     test_system();
     test_stat_with_null_path();
 
